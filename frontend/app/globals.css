@@ -3,17 +3,33 @@
 @tailwind utilities;
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-paper text-ink antialiased;
+  font-feature-settings: "tnum" 1, "ss01" 1;
 }
-.card {
-  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-signal;
+}
+.panel {
+  @apply rounded-lg border border-line bg-white p-5;
 }
 .btn {
-  @apply rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50;
+  @apply inline-flex items-center justify-center rounded-md bg-signal px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-50;
 }
 .btn-ghost {
-  @apply rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-50;
+  @apply inline-flex items-center justify-center rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink-muted hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50;
 }
 .input {
-  @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500;
+  @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none transition-colors placeholder:text-ink-muted focus:border-signal;
+}
+.page-title {
+  @apply text-2xl font-bold tracking-tight;
+}
+.page-lead {
+  @apply mt-1 max-w-prose text-sm text-ink-3;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

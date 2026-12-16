@@ -20,6 +20,7 @@ Navigateur ─► Next.js ─► FastAPI ─┬─► PostgreSQL   (utilisateurs
     docker compose up -d --build  # app :3000 · API + Swagger :8000/docs
     docker compose --profile monitoring up -d   # Prometheus :9090 · Grafana :3001
     docker compose --profile mlops up -d mlflow # suivi des expériences :5000 (MLFLOW_TRACKING_URI=http://mlflow:5000)
+    docker compose -f docker-compose.yml -f docker-compose.fast.yml up -d --build frontend   # interface rapide (version compilée)
     make test                     # tests, ruff, mypy : make lint
 
 Premier lancement : le build télécharge torch (CPU) et le modèle d'embeddings, compter quelques minutes.

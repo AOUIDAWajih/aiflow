@@ -19,11 +19,11 @@ const head = (o: Num | null | undefined, h: string) => (o && typeof o[h] === "ob
 
 function Table({ title, cols, rows }: { title: string; cols: string[]; rows: (string | number | null)[][] }) {
   return (
-    <section className="card">
+    <section className="panel">
       <h2 className="mb-3 font-semibold">{title}</h2>
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-slate-500">
+          <tr className="text-left text-ink-3">
             {cols.map((c) => (
               <th key={c} className="py-1 pr-4 font-medium">{c}</th>
             ))}
@@ -31,7 +31,7 @@ function Table({ title, cols, rows }: { title: string; cols: string[]; rows: (st
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-slate-100">
+            <tr key={i} className="border-t border-line">
               {r.map((c, j) => (
                 <td key={j} className="py-1 pr-4">{c ?? "–"}</td>
               ))}
@@ -68,14 +68,14 @@ export default function QualityPage() {
 
   return (
     <Shell>
-      <h1 className="mb-1 text-2xl font-bold">Qualité IA</h1>
-      <p className="mb-6 text-sm text-slate-600">
+      <h1 className="page-title">Qualité IA</h1>
+      <p className="page-lead mb-6">
         Résultats mesurés sur des jeux d&apos;évaluation, régénérables avec les scripts du dépôt. Rien n&apos;est estimé à la main.
       </p>
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-alert">{error}</p>}
       {q && (
         <div className="space-y-6">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-3">
             Configuration active : embeddings <b>{q.active.embedder}</b>, LLM <b>{q.active.llm_provider}</b>
             {q.active.llm_provider !== "extractive" && <> ({q.active.llm_model})</>}.
           </p>
@@ -115,9 +115,9 @@ export default function QualityPage() {
               ])}
             />
           )}
-          <section className="card">
+          <section className="panel">
             <h2 className="mb-2 font-semibold">Limites à connaître</h2>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ink-3">
               {q.notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}

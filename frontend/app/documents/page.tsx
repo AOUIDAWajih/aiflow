@@ -39,29 +39,30 @@ export default function Documents() {
 
   return (
     <Shell>
-      <h1 className="mb-6 text-2xl font-bold">Documents</h1>
-      <div className="card mb-6">
+      <h1 className="page-title">Documents</h1>
+      <p className="page-lead">Importez vos FAQ, conditions et guides : ils servent de seule source aux réponses.</p>
+      <div className="panel mt-6">
         <label className="text-sm font-medium">Importer un document (PDF, DOCX, CSV, TXT)</label>
         <input className="mt-2 block text-sm" type="file" accept=".pdf,.docx,.csv,.txt,.md" onChange={upload} disabled={busy} />
-        {busy && <p className="mt-2 text-sm text-slate-500">Indexation en cours…</p>}
-        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        {busy && <p className="mt-2 text-sm text-ink-3">Indexation en cours…</p>}
+        {error && <p className="mt-2 text-sm text-alert">{error}</p>}
       </div>
-      <div className="card overflow-x-auto">
+      <div className="panel mt-4 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-slate-500">
+          <thead className="text-left text-ink-3">
             <tr><th className="pb-2">Fichier</th><th>Type</th><th>Statut</th><th>Passages</th><th /></tr>
           </thead>
           <tbody>
             {docs.map((d) => (
-              <tr key={d.id} className="border-t border-slate-100">
+              <tr key={d.id} className="border-t border-line">
                 <td className="py-2">{d.filename}</td>
                 <td>{d.kind}</td>
-                <td className={d.status === "indexed" ? "text-green-600" : "text-red-600"}>{d.status}</td>
+                <td className={d.status === "indexed" ? "text-signal-dark" : "text-alert"}>{d.status}</td>
                 <td>{d.chunks}</td>
                 <td className="text-right"><button className="btn-ghost" onClick={() => remove(d.id)}>Supprimer</button></td>
               </tr>
             ))}
-            {docs.length === 0 && <tr><td colSpan={5} className="py-4 text-slate-400">Aucun document.</td></tr>}
+            {docs.length === 0 && <tr><td colSpan={5} className="py-4 text-ink-muted">Aucun document.</td></tr>}
           </tbody>
         </table>
       </div>
