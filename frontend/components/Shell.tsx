@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/chat", label: "Assistant" },
   { href: "/tickets", label: "Tickets" },
   { href: "/documents", label: "Documents" },
+  { href: "/quality", label: "Qualité IA" },
 ];
 
 export default function Shell({ children }: { children: React.ReactNode }) {

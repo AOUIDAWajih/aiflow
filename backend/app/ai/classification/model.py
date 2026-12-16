@@ -119,5 +119,18 @@ if __name__ == "__main__":
     trained = real.train()
     metrics = real.evaluate(trained)
     real.save(trained, metrics)
+    from app.core.tracking import log_run
+
+    log_run(
+        "classification",
+        f"classifieur-{real._kind()}",
+        params={"features": real._kind(), "n_eval": metrics["n_eval"], "eval_set": "manuel"},
+        metrics={
+            f"{h}_{m}": metrics[h][m]  # type: ignore[index]
+            for h in HEADS
+            for m in ("macro_f1", "accuracy")
+        },
+        artifacts=[real.ARTIFACTS / f"classifier-{real._kind()}-metrics.json"],
+    )
     for h in HEADS:
         print(real._kind(), h, metrics[h]["macro_f1"], metrics[h]["accuracy"])  # type: ignore[index]

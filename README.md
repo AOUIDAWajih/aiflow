@@ -19,10 +19,13 @@ Navigateur ─► Next.js ─► FastAPI ─┬─► PostgreSQL   (utilisateurs
     cp .env.example .env          # puis changer les secrets
     docker compose up -d --build  # app :3000 · API + Swagger :8000/docs
     docker compose --profile monitoring up -d   # Prometheus :9090 · Grafana :3001
+    docker compose --profile mlops up -d mlflow # suivi des expériences :5000 (MLFLOW_TRACKING_URI=http://mlflow:5000)
     make test                     # tests, ruff, mypy : make lint
 
 Premier lancement : le build télécharge torch (CPU) et le modèle d'embeddings, compter quelques minutes.
 Sans besoin de modèle local : `ML=0` et `EMBEDDER=hash` dans `.env`.
+
+**Compte de démonstration** : définir `DEMO_EMAIL` et `DEMO_PASSWORD` dans `.env` (dev uniquement, ignoré en production). Au démarrage, le compte est créé avec 5 documents et 5 tickets triés. La page **Qualité IA** (`/quality`) affiche les résultats mesurés lus dans `backend/artifacts/`.
 
 ## Fonctionnement
 

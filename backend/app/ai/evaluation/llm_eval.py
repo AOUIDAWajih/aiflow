@@ -16,6 +16,7 @@ import httpx
 from app.ai.evaluation.corpus import DOCUMENTS, OFF_TOPIC, QUESTIONS
 from app.ai.rag import pipeline, store
 from app.core.config import settings
+from app.core.tracking import log_run
 from app.ingestion.chunking import chunk_text
 
 OWNER = 1
@@ -129,3 +130,14 @@ if __name__ == "__main__":
     out = ARTIFACTS / f"llm_eval-{settings.llm_model.replace('/', '_')}.json"
     out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    log_run(
+        "llm",
+        f"llm-{settings.llm_model}",
+        params={"llm_model": settings.llm_model, "embedder": settings.embedder},
+        metrics={
+            k: float(v)
+            for k, v in result.items()
+            if isinstance(v, int | float)
+        },
+        artifacts=[out],
+    )

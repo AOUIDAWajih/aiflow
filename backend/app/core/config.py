@@ -18,6 +18,13 @@ class Settings(BaseSettings):
     embedder: str = "hash"
     embedding_model: str = "paraphrase-multilingual-MiniLM-L12-v2"
 
+    # Suivi des expériences (MLflow). Vide = désactivé.
+    mlflow_tracking_uri: str = ""
+
+    # Compte de démonstration créé au démarrage (jamais en production)
+    demo_email: str = ""
+    demo_password: str = ""
+
     # Classifieur : "auto" suit `embedder` ; "st" ou "tfidf" pour forcer
     classifier_features: str = "auto"
 

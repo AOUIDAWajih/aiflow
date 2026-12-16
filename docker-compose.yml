@@ -23,7 +23,7 @@ services:
       postgres: {condition: service_healthy}
       redis: {condition: service_started}
       qdrant: {condition: service_started}
-    volumes: ["./backend:/app", "hfcache:/models"]
+    volumes: ["./backend:/app", "hfcache:/models", "uploads:/tmp/aiflow-uploads"]
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
   prometheus:
     image: prom/prometheus:latest
@@ -39,6 +39,12 @@ services:
     volumes:
       - ./infrastructure/monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/ds.yml:ro
     depends_on: [prometheus]
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    profiles: ["mlops"]
+    ports: ["5000:5000"]
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --default-artifact-root /mlflow/artifacts --allowed-hosts "mlflow:5000,localhost:5000,127.0.0.1:5000" --cors-allowed-origins "http://localhost:5000"
+    volumes: ["mlflow:/mlflow"]
   frontend:
     build:
       context: ./frontend
@@ -49,6 +55,8 @@ services:
     volumes: ["./frontend:/app", "/app/node_modules", "/app/.next"]
     depends_on: [backend]
 volumes:
+  uploads:
+  mlflow:
   hfcache:
   pgdata:
   qdrant:

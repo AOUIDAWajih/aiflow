@@ -8,7 +8,7 @@ from tests.conftest import auth_headers
 
 def test_production_refuses_default_or_weak_secrets() -> None:
     with pytest.raises(RuntimeError, match="JWT_SECRET"):
-        check_production_settings(Settings(environment="prod"))
+        check_production_settings(Settings(environment="prod", jwt_secret="change-me"))
     with pytest.raises(RuntimeError, match="JWT_SECRET"):
         check_production_settings(Settings(environment="prod", jwt_secret="change-me-" + "x" * 40))
     with pytest.raises(RuntimeError, match="PostgreSQL"):

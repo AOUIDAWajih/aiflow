@@ -12,6 +12,7 @@ from pathlib import Path
 from app.ai.evaluation.corpus import DOCUMENTS, OFF_TOPIC, QUESTIONS
 from app.ai.rag import pipeline, store
 from app.core.config import settings
+from app.core.tracking import log_run
 from app.ingestion.chunking import chunk_text
 
 OWNER = 1
@@ -66,12 +67,28 @@ def run(chunk_size: int = 60, overlap: int = 15) -> dict[str, object]:
 
 if __name__ == "__main__":
     settings.qdrant_url = ""
+    settings.llm_provider = "extractive"  # mesure du retrieval seul, reproductible
     result = run()
     ARTIFACTS.mkdir(exist_ok=True)
     (ARTIFACTS / f"rag_eval-{settings.embedder}.json").write_text(
         json.dumps(result, indent=2, ensure_ascii=False)
     )
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    log_run(
+        "rag",
+        f"rag-{settings.embedder}",
+        params={
+            "embedder": settings.embedder,
+            "chunk_size_words": result["chunk_size_words"],
+            "min_score": settings.min_score,
+        },
+        metrics={
+            k: float(v)
+            for k, v in result.items()
+            if isinstance(v, int | float) and k not in ("chunk_size_words", "min_score")
+        },
+        artifacts=[ARTIFACTS / f"rag_eval-{settings.embedder}.json"],
+    )
     floor = os.environ.get("EVAL_MIN_RECALL5")
     if floor and float(result["recall@5"]) < float(floor):  # type: ignore[arg-type]
         raise SystemExit(f"Recall@5 {result['recall@5']} < seuil {floor} : évaluation échouée")
