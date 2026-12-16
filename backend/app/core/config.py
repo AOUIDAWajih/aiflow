@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     jwt_minutes: int = 60
     upload_dir: str = "/tmp/aiflow-uploads"
     max_upload_mb: int = 20
+    cors_origins: str = "http://localhost:3000"
 
     # Embeddings : "hash" (léger, sans modèle) ou "st" (Sentence Transformers, extra `ml`)
     embedder: str = "hash"

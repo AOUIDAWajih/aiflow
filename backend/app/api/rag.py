@@ -2,7 +2,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app.ai.rag import pipeline
-from app.api.deps import CurrentUser
+from app.api.deps import DB, CurrentUser
+from app.models import QueryLog
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
@@ -29,8 +30,19 @@ class AskOut(BaseModel):
 
 
 @router.post("/ask", response_model=AskOut)
-def ask(data: AskIn, user: CurrentUser) -> AskOut:
+def ask(data: AskIn, db: DB, user: CurrentUser) -> AskOut:
     res = pipeline.ask(user.id, data.question)
+    db.add(
+        QueryLog(
+            owner_id=user.id,
+            question=data.question,
+            answered=res.answered,
+            top_score=res.citations[0].score if res.citations else 0.0,
+            latency_ms=res.latency_ms,
+            cost_usd=res.generation.cost_usd,
+        )
+    )
+    db.commit()
     return AskOut(
         answer=res.answer,
         answered=res.answered,
