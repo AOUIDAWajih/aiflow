@@ -15,10 +15,13 @@ class Settings(BaseSettings):
     embedder: str = "hash"
     embedding_model: str = "paraphrase-multilingual-MiniLM-L12-v2"
 
+    # Classifieur : "auto" suit `embedder` ; "st" ou "tfidf" pour forcer
+    classifier_features: str = "auto"
+
     # Recherche
     retrieve_candidates: int = 20
     retrieve_k: int = 4
-    min_score: float = 0.12
+    min_score: float = 0.20  # réglé avec ai/evaluation/score_sweep.py (embeddings `st`)
     min_confidence: float = 0.35  # en dessous, le ticket part à un humain
 
     # Génération : "extractive" (sans LLM) ou "openai" (API compatible OpenAI)

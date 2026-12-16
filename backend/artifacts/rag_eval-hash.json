@@ -4,12 +4,12 @@
   "n_questions": 24,
   "n_off_topic": 6,
   "recall@1": 0.375,
-  "recall@3": 0.667,
-  "recall@5": 0.833,
-  "mrr": 0.533,
-  "retrieval_latency_ms_p50": 1.9,
-  "retrieval_latency_ms_p95": 3.1,
-  "answer_rate_in_scope": 0.5,
+  "recall@3": 0.5,
+  "recall@5": 0.667,
+  "mrr": 0.459,
+  "retrieval_latency_ms_p50": 3.4,
+  "retrieval_latency_ms_p95": 4.4,
+  "answer_rate_in_scope": 0.625,
   "abstention_rate_off_topic": 1.0,
   "min_score": 0.12
 }

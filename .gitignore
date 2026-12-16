@@ -10,3 +10,4 @@ node_modules/
 mlruns/
 data/raw/
 *.egg-info/
+backend/artifacts/*.joblib

@@ -30,6 +30,11 @@ def extractive_answer(question: str, passages: list[str]) -> Generation:
                 scored.append((len(q & toks) / len(q | toks), n, s))
     scored.sort(key=lambda t: t[0], reverse=True)
     best = [t for t in scored[:2] if t[0] > 0]
+    if not best and passages:
+        # Aucune phrase ne partage de mot-clé : la recherche sémantique a pourtant trouvé ce
+        # passage, on renvoie sa phrase la plus proche plutôt que de ne rien répondre.
+        first = _sentences(passages[0])[:1]
+        best = [(0.0, 1, s) for s in first]
     return Generation(" ".join(f"{s} [{n}]" for _, n, s in best))
 
 

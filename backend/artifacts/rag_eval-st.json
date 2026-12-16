@@ -1,0 +1,15 @@
+{
+  "embedder": "st",
+  "chunk_size_words": 60,
+  "n_questions": 24,
+  "n_off_topic": 6,
+  "recall@1": 0.625,
+  "recall@3": 0.917,
+  "recall@5": 0.958,
+  "mrr": 0.76,
+  "retrieval_latency_ms_p50": 31.5,
+  "retrieval_latency_ms_p95": 54.3,
+  "answer_rate_in_scope": 0.917,
+  "abstention_rate_off_topic": 0.833,
+  "min_score": 0.2
+}

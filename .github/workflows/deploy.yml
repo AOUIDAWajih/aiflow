@@ -1,0 +1,38 @@
+name: Deploy
+# Déploie les images construites par la CI sur un serveur Docker (SSH).
+# Nécessite les secrets : STAGING_HOST, PROD_HOST, DEPLOY_USER, DEPLOY_SSH_KEY.
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  staging:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Déployer et vérifier
+        uses: ./.github/actions/deploy
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          sha: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production # approbation manuelle requise dans les réglages GitHub
+    steps:
+      - uses: actions/checkout@v4
+      - name: Déployer et vérifier (retour arrière automatique en cas d'échec)
+        uses: ./.github/actions/deploy
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          sha: ${{ github.event.workflow_run.head_sha || github.sha }}

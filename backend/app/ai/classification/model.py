@@ -1,4 +1,5 @@
 import json
+import os
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -15,7 +16,8 @@ from app.ai.classification.dataset import EVAL_SET, Sample, generate_training_se
 from app.ai.embeddings.base import get_embedder
 from app.core.config import settings
 
-ARTIFACTS = Path(__file__).resolve().parents[3] / "artifacts"
+_DEFAULT_ARTIFACTS = Path(__file__).resolve().parents[3] / "artifacts"
+ARTIFACTS = Path(os.environ.get("AIFLOW_ARTIFACTS") or _DEFAULT_ARTIFACTS)
 HEADS = ("category", "sentiment", "priority")
 
 
@@ -29,6 +31,8 @@ class Prediction:
 
 def _kind() -> str:
     """`st` = embeddings Sentence Transformers ; `tfidf` = référence sans modèle pré-entraîné."""
+    if settings.classifier_features in ("st", "tfidf"):
+        return settings.classifier_features
     return "st" if settings.embedder == "st" else "tfidf"
 
 
@@ -108,8 +112,12 @@ def predict(text: str) -> Prediction:
 
 
 if __name__ == "__main__":
-    m = train()
-    metrics = evaluate(m)
-    save(m, metrics)
+    # Ré-importer le module sous son vrai nom : sinon joblib enregistre `__main__._embed`,
+    # introuvable quand l'API recharge le modèle.
+    from app.ai.classification import model as real
+
+    trained = real.train()
+    metrics = real.evaluate(trained)
+    real.save(trained, metrics)
     for h in HEADS:
-        print(_kind(), h, metrics[h]["macro_f1"], metrics[h]["accuracy"])  # type: ignore[index]
+        print(real._kind(), h, metrics[h]["macro_f1"], metrics[h]["accuracy"])  # type: ignore[index]

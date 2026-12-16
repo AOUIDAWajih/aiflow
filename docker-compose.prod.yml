@@ -1,0 +1,40 @@
+# Production : images publiées par la CI (pas de code monté, redémarrage automatique).
+# Variables : IMAGE_PREFIX (ex. ghcr.io/<compte>/aiflow), TAG (sha du commit), secrets dans .env
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    env_file: .env
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    restart: always
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: always
+    volumes: [qdrant:/qdrant/storage]
+  backend:
+    image: ${IMAGE_PREFIX}/backend:${TAG:-latest}
+    restart: always
+    env_file: .env
+    environment:
+      EMBEDDER: ${EMBEDDER:-hash}
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    volumes: [uploads:/tmp/aiflow-uploads, hfcache:/models]
+  frontend:
+    image: ${IMAGE_PREFIX}/frontend:${TAG:-latest}
+    restart: always
+    ports: ["3000:3000"]
+    depends_on: [backend]
+volumes:
+  pgdata:
+  qdrant:
+  uploads:
+  hfcache:

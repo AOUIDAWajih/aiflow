@@ -4,6 +4,7 @@ Lancer avec : python -m app.ai.evaluation.rag_eval
 """
 
 import json
+import os
 import statistics
 import time
 from pathlib import Path
@@ -71,3 +72,6 @@ if __name__ == "__main__":
         json.dumps(result, indent=2, ensure_ascii=False)
     )
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    floor = os.environ.get("EVAL_MIN_RECALL5")
+    if floor and float(result["recall@5"]) < float(floor):  # type: ignore[arg-type]
+        raise SystemExit(f"Recall@5 {result['recall@5']} < seuil {floor} : évaluation échouée")

@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import auth, documents, health, rag, stats, tickets
 from app.core.config import settings
 from app.core.db import Base, engine
+from app.core.metrics import setup_metrics
 from app.models import User  # noqa: F401  (enregistre les tables)
 
 
@@ -17,6 +18,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="AIFlow", version="0.1.0", lifespan=lifespan)
+setup_metrics(app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins.split(","),

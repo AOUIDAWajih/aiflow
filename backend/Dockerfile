@@ -1,13 +1,21 @@
 FROM python:3.12-slim
 WORKDIR /app
 ARG ML=0
-COPY . .
+ENV HF_HOME=/models
+
+# 1) Dépendances : couche mise en cache tant que pyproject.toml ne change pas
+COPY pyproject.toml .
+RUN python -c "import tomllib; p = tomllib.load(open('pyproject.toml','rb'))['project']; \
+print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" > requirements.txt \
+    && pip install --no-cache-dir -r requirements.txt
 RUN if [ "$ML" = "1" ]; then \
       pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
-      && pip install --no-cache-dir -e ".[dev,ml]"; \
-    else \
-      pip install --no-cache-dir -e ".[dev]"; \
+      && pip install --no-cache-dir "sentence-transformers>=3.0"; \
     fi
-ENV HF_HOME=/models
+
+# 2) Code
+COPY . .
+RUN pip install --no-cache-dir --no-deps -e .
+
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,30 @@
+name: Déploiement SSH avec retour arrière
+description: Tire les images, redémarre la pile, vérifie /health, restaure la version précédente sinon.
+inputs:
+  host: {required: true, description: Serveur}
+  user: {required: true, description: Utilisateur SSH}
+  key: {required: true, description: Clé privée SSH}
+  sha: {required: true, description: Commit à déployer}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        HOST: ${{ inputs.host }}
+        USER_: ${{ inputs.user }}
+        KEY: ${{ inputs.key }}
+        SHA: ${{ inputs.sha }}
+      run: |
+        install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+        ssh -i key -o StrictHostKeyChecking=accept-new "$USER_@$HOST" bash -s "$SHA" <<'REMOTE'
+        set -euo pipefail
+        NEW="$1"; cd /opt/aiflow
+        PREV=$(cat .deployed_sha 2>/dev/null || echo "")
+        deploy() { TAG="$1" docker compose -f docker-compose.prod.yml pull && TAG="$1" docker compose -f docker-compose.prod.yml up -d; }
+        healthy() { for _ in $(seq 1 30); do curl -fsS http://localhost:8000/health >/dev/null && return 0; sleep 2; done; return 1; }
+        deploy "$NEW"
+        if healthy; then echo "$NEW" > .deployed_sha; echo "Déployé : $NEW"; exit 0; fi
+        echo "Échec de santé : retour à $PREV"
+        [ -n "$PREV" ] && deploy "$PREV"
+        exit 1
+        REMOTE

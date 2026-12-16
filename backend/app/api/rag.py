@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 from app.ai.rag import pipeline
 from app.api.deps import DB, CurrentUser
+from app.core.metrics import LLM_COST, RAG_LATENCY, RAG_QUESTIONS
 from app.models import QueryLog
 
 router = APIRouter(prefix="/rag", tags=["rag"])
@@ -32,6 +33,9 @@ class AskOut(BaseModel):
 @router.post("/ask", response_model=AskOut)
 def ask(data: AskIn, db: DB, user: CurrentUser) -> AskOut:
     res = pipeline.ask(user.id, data.question)
+    RAG_QUESTIONS.labels(str(res.answered).lower()).inc()
+    RAG_LATENCY.observe(res.latency_ms / 1000)
+    LLM_COST.inc(res.generation.cost_usd)
     db.add(
         QueryLog(
             owner_id=user.id,

@@ -30,6 +30,7 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
     settings.qdrant_url = ""  # Qdrant en mémoire, quel que soit le .env
     settings.embedder = "hash"
     settings.llm_provider = "extractive"
+    settings.min_score = 0.12  # échelle des scores de l'embedder `hash`
     reset_client()
     yield TestClient(app)
     app.dependency_overrides.clear()

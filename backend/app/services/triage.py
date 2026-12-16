@@ -1,6 +1,7 @@
 from app.ai.classification.model import predict
 from app.ai.rag import pipeline
 from app.core.config import settings
+from app.core.metrics import TICKETS_ESCALATED
 from app.models import Ticket
 
 
@@ -21,6 +22,7 @@ def draft_reply(ticket: Ticket, owner_id: int) -> bool:
     """Prépare un brouillon via le RAG. Ne l'envoie jamais : validation humaine obligatoire."""
     res = pipeline.ask(owner_id, f"{ticket.subject}. {ticket.body}")
     if needs_human(ticket, res.answered):
+        TICKETS_ESCALATED.inc()
         ticket.status = "escalated"
         ticket.draft_reply = res.answer if res.answered else None
         return False

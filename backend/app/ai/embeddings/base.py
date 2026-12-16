@@ -27,7 +27,17 @@ def tokenize(text: str) -> list[str]:
     """Minuscules, sans accents ni mots vides, mots de 2 lettres ou plus."""
     plain = unicodedata.normalize("NFKD", text.lower())
     plain = "".join(c for c in plain if not unicodedata.combining(c))
-    return [t for t in re.findall(r"[a-z0-9]{2,}", plain) if t not in STOPWORDS]
+    words = [t for t in re.findall(r"[a-z0-9]{2,}", plain) if t not in STOPWORDS]
+    return [_stem(w) for w in words]
+
+
+def _stem(word: str) -> str:
+    """Racinisation légère : pluriels et féminin (commandes -> command, livrees -> livr)."""
+    if len(word) > 4 and word.endswith(("s", "x")):
+        word = word[:-1]
+    if len(word) > 4 and word.endswith(("e", "es")):
+        word = word[:-1]
+    return word
 
 
 class HashEmbedder:
