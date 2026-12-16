@@ -18,7 +18,7 @@ function Bars({ title, data, tone = "bg-signal" }: { title: string; data: Record
   const max = Math.max(1, ...Object.values(data));
   const rows = Object.entries(data).sort((a, b) => b[1] - a[1]);
   return (
-    <section className="panel">
+    <section className="panel panel-body">
       <h2 className="mb-4 text-sm font-semibold">{title}</h2>
       {rows.length === 0 && <p className="text-sm text-ink-muted">Aucune donnée pour l&apos;instant.</p>}
       <div className="space-y-3">
@@ -53,12 +53,12 @@ export default function Dashboard() {
 
   return (
     <Shell>
-      <h1 className="page-title">Tableau de bord</h1>
+      <h1 className="page-title">Vue d&apos;ensemble</h1>
       {error && <p role="alert" className="mt-4 rounded-md bg-alert-soft px-3 py-2 text-sm text-alert">{error}</p>}
       {!s && !error && <p className="mt-4 text-sm text-ink-muted">Chargement…</p>}
       {s && (
         <div className="mt-6 space-y-8">
-          <section className="panel">
+          <section className="panel panel-body">
             <p className="text-lg font-semibold tracking-tight">
               {total === 0
                 ? "Aucun ticket pour l'instant."

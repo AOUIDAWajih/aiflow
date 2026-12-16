@@ -41,13 +41,13 @@ export default function Documents() {
     <Shell>
       <h1 className="page-title">Documents</h1>
       <p className="page-lead">Importez vos FAQ, conditions et guides : ils servent de seule source aux réponses.</p>
-      <div className="panel mt-6">
+      <div className="panel panel-body mt-6">
         <label className="text-sm font-medium">Importer un document (PDF, DOCX, CSV, TXT)</label>
         <input className="mt-2 block text-sm" type="file" accept=".pdf,.docx,.csv,.txt,.md" onChange={upload} disabled={busy} />
         {busy && <p className="mt-2 text-sm text-ink-3">Indexation en cours…</p>}
         {error && <p className="mt-2 text-sm text-alert">{error}</p>}
       </div>
-      <div className="panel mt-4 overflow-x-auto">
+      <div className="panel panel-body mt-4 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-ink-3">
             <tr><th className="pb-2">Fichier</th><th>Type</th><th>Statut</th><th>Passages</th><th /></tr>

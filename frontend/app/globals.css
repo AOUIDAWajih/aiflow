@@ -3,29 +3,41 @@
 @tailwind utilities;
 
 body {
-  @apply bg-paper text-ink antialiased;
-  font-feature-settings: "tnum" 1, "ss01" 1;
+  @apply bg-paper text-[14px] text-ink antialiased;
+  font-feature-settings: "tnum" 1;
 }
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-signal;
 }
 .panel {
-  @apply rounded-lg border border-line bg-white p-5;
+  @apply rounded border border-line bg-white;
+}
+.panel-body {
+  @apply p-5;
 }
 .btn {
-  @apply inline-flex items-center justify-center rounded-md bg-signal px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded bg-ink px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-ink-2 disabled:cursor-not-allowed disabled:opacity-50;
+}
+.btn-accent {
+  @apply inline-flex items-center justify-center gap-2 rounded bg-signal px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-50;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink-muted hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-ink-muted disabled:cursor-not-allowed disabled:opacity-50;
 }
 .input {
-  @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm outline-none transition-colors placeholder:text-ink-muted focus:border-signal;
+  @apply w-full rounded border border-line bg-white px-3 py-2 text-[13px] outline-none transition-colors placeholder:text-ink-muted focus:border-ink;
 }
 .page-title {
-  @apply text-2xl font-bold tracking-tight;
+  @apply text-xl font-semibold tracking-tight;
 }
 .page-lead {
-  @apply mt-1 max-w-prose text-sm text-ink-3;
+  @apply mt-1 max-w-prose text-[13px] text-ink-3;
+}
+.label {
+  @apply text-xs font-medium text-ink-3;
+}
+.num {
+  @apply font-mono;
 }
 @media (prefers-reduced-motion: reduce) {
   * {

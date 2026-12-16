@@ -19,7 +19,7 @@ const head = (o: Num | null | undefined, h: string) => (o && typeof o[h] === "ob
 
 function Table({ title, cols, rows }: { title: string; cols: string[]; rows: (string | number | null)[][] }) {
   return (
-    <section className="panel">
+    <section className="panel panel-body">
       <h2 className="mb-3 font-semibold">{title}</h2>
       <table className="w-full text-sm">
         <thead>
@@ -115,7 +115,7 @@ export default function QualityPage() {
               ])}
             />
           )}
-          <section className="panel">
+          <section className="panel panel-body">
             <h2 className="mb-2 font-semibold">Limites à connaître</h2>
             <ul className="list-disc space-y-1 pl-5 text-sm text-ink-3">
               {q.notes.map((n) => (

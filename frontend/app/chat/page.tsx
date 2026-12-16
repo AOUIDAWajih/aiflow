@@ -38,7 +38,7 @@ export default function Chat() {
         {turns.map((t, i) => (
           <div key={i} className="space-y-2">
             <div className="ml-auto w-fit max-w-xl rounded-lg bg-ink px-4 py-2 text-sm text-white">{t.question}</div>
-            <div className="panel max-w-2xl text-sm">
+            <div className="panel panel-body max-w-2xl text-sm">
               {!t.answer && !t.error && <p className="text-ink-muted">Recherche dans vos documents…</p>}
               {t.error && <p className="text-alert">{t.error}</p>}
               {t.answer && (
