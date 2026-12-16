@@ -63,15 +63,32 @@ Tous les chiffres viennent des scripts du dépôt et sont reproductibles. Fichie
 | Abstention sur questions hors sujet | 100 % | 83,3 % |
 | Latence de recherche P95 | ≈ 4 ms | ≈ 45–60 ms (CPU) |
 
+**Génération avec un vrai LLM** — `openai/gpt-4o-mini` via OpenRouter, mêmes 24 questions et 6 hors
+sujet, réponses jugées par un second appel LLM (`python -m app.ai.evaluation.llm_eval`).
+
+| Mesure | Résultat |
+|---|---|
+| Fidélité (affirmations soutenues par les extraits) | 100 % des réponses données |
+| Exactitude (contient l'information attendue) | 79,2 % (sur 24 questions) |
+| Réponses avec citation `[n]` | 95,5 % |
+| Abstention hors sujet | 83,3 % |
+| Latence de bout en bout P50 / P95 | 1,1 s / 1,8 s |
+| Coût par réponse (réel, renvoyé par OpenRouter) | 0,00007 $ |
+
+Analyse des 5 échecs : 2 questions sans réponse (recherche sous le seuil), 1 recherche qui a raté le
+bon document (le LLM dit alors, à raison, ne pas savoir, mais la réponse est comptée comme donnée),
+et 2 réponses correctes refusées par le juge car elles reformulent l'information attendue. Le juge
+est un LLM (le même modèle) : ses verdicts sont une estimation.
+
 ## Limites connues (à lire avant de citer les chiffres)
 
 - **Petits jeux d'évaluation** (40 messages, 30 questions) : les chiffres donnent un ordre de grandeur, pas une garantie.
 - Le seuil `min_score` (0,20) a été réglé sur les mêmes questions que celles de l'évaluation : l'abstention et le taux de réponse sont donc **légèrement optimistes**.
 - Les données d'entraînement du classifieur sont synthétiques. Avec de vrais tickets, il faudra réentraîner et réévaluer.
-- Non mesuré à ce jour : fidélité des réponses générées par un LLM, coût par requête avec LLM (0 $ en mode `extractive`), latence de l'API sous charge, disponibilité.
+- Non mesuré à ce jour : latence de l'API sous charge (test de charge), disponibilité (pas de serveur en ligne). La fidélité et le coût LLM ne l'ont été que sur 24 questions.
 - L'indexation est synchrone (adaptée aux fichiers jusqu'à quelques Mo) ; une file Celery/Redis serait l'étape suivante.
 - Pas encore branchés : Langfuse, MLflow, DVC, Terraform. Le déploiement (`.github/workflows/deploy.yml`) est écrit mais n'a jamais été exécuté faute de serveur et de secrets.
-- La CI GitHub n'a pas encore tourné (dépôt non publié) ; les mêmes commandes passent en local.
+- La CI GitHub est verte (qualité, tests, évaluation IA, sécurité, images Docker publiées sur GHCR). L'évaluation en CI utilise le baseline lexical, pas le modèle Sentence Transformers ni le LLM.
 
 ## Structure
 

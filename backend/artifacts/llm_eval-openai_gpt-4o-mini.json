@@ -1,0 +1,41 @@
+{
+  "llm_model": "openai/gpt-4o-mini",
+  "embedder": "st",
+  "n_questions": 24,
+  "n_off_topic": 6,
+  "answer_rate": 0.917,
+  "faithfulness": 1.0,
+  "correctness": 0.792,
+  "citation_rate": 0.955,
+  "abstention_rate_off_topic": 0.833,
+  "latency_ms_p50": 1104.1,
+  "latency_ms_p95": 1830.1,
+  "cost_usd_per_answer": 7.1e-05,
+  "cost_usd_judge_total": 0.001637,
+  "judge": "même modèle que la génération (estimation, pas une vérité terrain)",
+  "failures": [
+    {
+      "question": "Expédiez-vous vers la Suisse ?",
+      "problem": "fidèle=True exacte=False",
+      "réponse": "Oui, nous expédions vers la Suisse avec un délai de 5 à 7 jours [1][2]."
+    },
+    {
+      "question": "Comment changer de pointure ?",
+      "problem": "pas de réponse"
+    },
+    {
+      "question": "Quels moyens de règlement acceptez-vous ?",
+      "problem": "fidèle=True exacte=False",
+      "réponse": "Les extraits fournis ne contiennent pas d'informations sur les moyens de règlement acceptés."
+    },
+    {
+      "question": "Peut-on utiliser deux coupons de réduction ensemble ?",
+      "problem": "pas de réponse"
+    },
+    {
+      "question": "Ma tablette est tombée, est-elle prise en charge ?",
+      "problem": "fidèle=True exacte=False",
+      "réponse": "Non, la garantie ne couvre pas les dommages liés à une chute, comme indiqué dans l'extrait [2]."
+    }
+  ]
+}
