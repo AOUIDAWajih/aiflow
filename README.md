@@ -5,6 +5,12 @@ Plateforme IA de traitement des demandes clients : un utilisateur importe ses do
 tickets (catégorie, sentiment, priorité), prépare des réponses **validées par un humain**
 et transmet à une personne les cas qu'elle ne maîtrise pas.
 
+![Page Qualité IA : résultats mesurés du classifieur, de la recherche documentaire et du LLM](docs/screenshots/quality.png)
+
+| Boîte de tickets | Vue d'ensemble |
+|---|---|
+| ![Boîte de tickets avec l'analyse de l'IA](docs/screenshots/tickets.png) | ![Tableau de bord](docs/screenshots/home.png) |
+
 ```
 Navigateur ─► Next.js ─► FastAPI ─┬─► PostgreSQL   (utilisateurs, tickets, journal des requêtes)
                                   ├─► Qdrant       (vecteurs des passages, filtrés par propriétaire)
