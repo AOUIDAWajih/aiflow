@@ -5,10 +5,27 @@ class Settings(BaseSettings):
     database_url: str = "sqlite://"
     redis_url: str = "redis://redis:6379/0"
     qdrant_url: str = ""  # vide = Qdrant en mémoire (tests)
-    jwt_secret: str = "dev-only-change-me"
+    jwt_secret: str = "dev-only-change-me-dev-only-change-me"
     jwt_minutes: int = 60
     upload_dir: str = "/tmp/aiflow-uploads"
     max_upload_mb: int = 20
+
+    # Embeddings : "hash" (léger, sans modèle) ou "st" (Sentence Transformers, extra `ml`)
+    embedder: str = "hash"
+    embedding_model: str = "paraphrase-multilingual-MiniLM-L12-v2"
+
+    # Recherche
+    retrieve_candidates: int = 20
+    retrieve_k: int = 4
+    min_score: float = 0.12
+
+    # Génération : "extractive" (sans LLM) ou "openai" (API compatible OpenAI)
+    llm_provider: str = "extractive"
+    llm_model: str = "gpt-4o-mini"
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    price_in_per_mtok: float = 0.15
+    price_out_per_mtok: float = 0.60
 
 
 settings = Settings()

@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.ai.rag.store import reset_client
 from app.core.config import settings
 from app.core.db import Base, get_db
 from app.main import app
@@ -26,6 +27,10 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
 
     app.dependency_overrides[get_db] = override
     settings.upload_dir = str(tmp_path)
+    settings.qdrant_url = ""  # Qdrant en mémoire, quel que soit le .env
+    settings.embedder = "hash"
+    settings.llm_provider = "extractive"
+    reset_client()
     yield TestClient(app)
     app.dependency_overrides.clear()
 

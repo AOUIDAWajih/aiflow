@@ -7,11 +7,13 @@ dependencies = [
   "email-validator>=2.2",
   "sqlalchemy>=2.0", "psycopg[binary]>=3.2", "alembic>=1.13",
   "redis>=5.0", "pyjwt>=2.9", "bcrypt>=4.2", "python-multipart>=0.0.9",
-  "pypdf>=5.0", "python-docx>=1.1", "qdrant-client>=1.12",
+  "pypdf>=5.0", "python-docx>=1.1", "qdrant-client>=1.12", "httpx>=0.27",
+  "scikit-learn>=1.5", "joblib>=1.4",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+ml = ["sentence-transformers>=3.0"]
 
 [tool.setuptools]
 packages = ["app"]

@@ -1,0 +1,67 @@
+import re
+from dataclasses import dataclass
+
+import httpx
+
+from app.ai.embeddings.base import tokenize
+from app.core.config import settings
+
+
+@dataclass
+class Generation:
+    text: str
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    cost_usd: float = 0.0
+
+
+def _sentences(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", text) if len(s.strip()) > 15]
+
+
+def extractive_answer(question: str, passages: list[str]) -> Generation:
+    """Réponse sans LLM : les phrases les plus proches de la question, avec leur source [n]."""
+    q = set(tokenize(question))
+    scored: list[tuple[float, int, str]] = []
+    for n, passage in enumerate(passages, start=1):
+        for s in _sentences(passage):
+            toks = set(tokenize(s))
+            if toks:
+                scored.append((len(q & toks) / len(q | toks), n, s))
+    scored.sort(key=lambda t: t[0], reverse=True)
+    best = [t for t in scored[:2] if t[0] > 0]
+    return Generation(" ".join(f"{s} [{n}]" for _, n, s in best))
+
+
+SYSTEM = (
+    "Tu es l'assistant du support client. Réponds en français, uniquement à partir des "
+    "extraits numérotés fournis. Cite chaque affirmation avec [n]. Si les extraits ne "
+    "contiennent pas la réponse, dis-le sans inventer."
+)
+
+
+def openai_answer(question: str, passages: list[str], history: str = "") -> Generation:
+    context = "\n\n".join(f"[{n}] {p}" for n, p in enumerate(passages, start=1))
+    user = f"Extraits :\n{context}\n\n{history}Question : {question}"
+    r = httpx.post(
+        f"{settings.openai_base_url}/chat/completions",
+        headers={"Authorization": f"Bearer {settings.openai_api_key}"},
+        json={
+            "model": settings.llm_model,
+            "temperature": 0.1,
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+        },
+        timeout=60,
+    )
+    r.raise_for_status()
+    data = r.json()
+    usage = data.get("usage", {})
+    pt, ct = int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
+    cost = (pt * settings.price_in_per_mtok + ct * settings.price_out_per_mtok) / 1_000_000
+    return Generation(data["choices"][0]["message"]["content"].strip(), pt, ct, cost)
+
+
+def generate(question: str, passages: list[str], history: str = "") -> Generation:
+    if settings.llm_provider == "openai" and settings.openai_api_key:
+        return openai_answer(question, passages, history)
+    return extractive_answer(question, passages)
