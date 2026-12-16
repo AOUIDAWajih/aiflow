@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     retrieve_candidates: int = 20
     retrieve_k: int = 4
     min_score: float = 0.12
+    min_confidence: float = 0.35  # en dessous, le ticket part à un humain
 
     # Génération : "extractive" (sans LLM) ou "openai" (API compatible OpenAI)
     llm_provider: str = "extractive"

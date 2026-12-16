@@ -4,6 +4,7 @@ from sqlalchemy import select
 from app.api.deps import DB, CurrentUser
 from app.models import Ticket
 from app.schemas import TicketIn, TicketOut, TicketUpdate
+from app.services.triage import classify_ticket, draft_reply
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 STATUSES = {"open", "answered", "escalated", "closed"}
@@ -19,7 +20,28 @@ def _own(db: DB, user: CurrentUser, ticket_id: int) -> Ticket:
 @router.post("", response_model=TicketOut, status_code=201)
 def create(data: TicketIn, db: DB, user: CurrentUser) -> Ticket:
     t = Ticket(owner_id=user.id, subject=data.subject, body=data.body)
+    classify_ticket(t)
     db.add(t)
+    db.commit()
+    return t
+
+
+@router.post("/{ticket_id}/draft", response_model=TicketOut)
+def draft(ticket_id: int, db: DB, user: CurrentUser) -> Ticket:
+    """L'IA prépare une réponse sourcée ; si elle ne peut pas, le ticket est escaladé."""
+    t = _own(db, user, ticket_id)
+    draft_reply(t, user.id)
+    db.commit()
+    return t
+
+
+@router.post("/{ticket_id}/approve", response_model=TicketOut)
+def approve(ticket_id: int, db: DB, user: CurrentUser) -> Ticket:
+    """Validation humaine : seule étape qui marque la réponse comme envoyée."""
+    t = _own(db, user, ticket_id)
+    if not t.draft_reply:
+        raise HTTPException(409, "Aucun brouillon à valider")
+    t.status = "answered"
     db.commit()
     return t
 
