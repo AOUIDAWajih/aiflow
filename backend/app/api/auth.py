@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 
 from app.api.deps import DB, CurrentUser
+from app.core.hardening import login_limiter
 from app.core.security import create_token, hash_password, verify_password
 from app.models import User
 from app.schemas import Credentials, Token, UserOut
@@ -24,10 +25,20 @@ def register(data: Credentials, db: DB) -> User:
 
 
 @router.post("/login", response_model=Token)
-def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB) -> Token:
-    user = db.scalar(select(User).where(User.email == form.username.lower()))
+def login(
+    request: Request, form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB
+) -> Token:
+    email = form.username.lower()
+    ip = request.client.host if request.client else "inconnue"
+    keys = (f"email:{email}", f"ip:{ip}")
+    for key in keys:
+        login_limiter.check(key)
+    user = db.scalar(select(User).where(User.email == email))
     if user is None or not verify_password(form.password, user.password_hash):
+        for key in keys:
+            login_limiter.fail(key)
         raise HTTPException(401, "Identifiants incorrects")
+    login_limiter.reset(f"email:{email}")
     return Token(access_token=create_token(user.id))
 
 

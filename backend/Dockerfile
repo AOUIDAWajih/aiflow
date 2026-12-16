@@ -3,6 +3,9 @@ WORKDIR /app
 ARG ML=0
 ENV HF_HOME=/models
 
+# Outils de build à jour (correctifs de sécurité de pip et setuptools)
+RUN pip install --no-cache-dir -U pip setuptools
+
 # 1) Dépendances : couche mise en cache tant que pyproject.toml ne change pas
 COPY pyproject.toml .
 RUN python -c "import tomllib; p = tomllib.load(open('pyproject.toml','rb'))['project']; \

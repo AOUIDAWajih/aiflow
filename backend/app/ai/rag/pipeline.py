@@ -2,7 +2,7 @@ import time
 from dataclasses import dataclass, field
 
 from app.ai.embeddings.base import tokenize
-from app.ai.generation.llm import Generation, generate
+from app.ai.generation.llm import NO_ANSWER, Generation, generate
 from app.ai.rag import store
 from app.ai.rag.store import Hit
 from app.core.config import settings
@@ -46,7 +46,7 @@ def ask(owner_id: int, question: str, history: str = "") -> RagResult:
     if not hits or hits[0].score < settings.min_score:
         return RagResult(NOT_FOUND, False, [], (time.perf_counter() - start) * 1000)
     gen = generate(question, [h.text for h in hits], history)
-    answered = bool(gen.text.strip())
+    answered = bool(gen.text.strip()) and NO_ANSWER not in gen.text
     return RagResult(
         gen.text if answered else NOT_FOUND,
         answered,

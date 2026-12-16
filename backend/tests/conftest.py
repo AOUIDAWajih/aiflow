@@ -10,6 +10,7 @@ from sqlalchemy.pool import StaticPool
 from app.ai.rag.store import reset_client
 from app.core.config import settings
 from app.core.db import Base, get_db
+from app.core.hardening import login_limiter
 from app.main import app
 
 
@@ -32,6 +33,7 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
     settings.llm_provider = "extractive"
     settings.min_score = 0.12  # échelle des scores de l'embedder `hash`
     reset_client()
+    login_limiter._failures.clear()
     yield TestClient(app)
     app.dependency_overrides.clear()
 

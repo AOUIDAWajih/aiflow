@@ -46,6 +46,22 @@ def test_openrouter_uses_real_cost_and_requests_usage(monkeypatch: pytest.Monkey
     assert seen["json"]["usage"] == {"include": True}
 
 
+def test_llm_saying_it_does_not_know_counts_as_abstention(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.ai.rag import pipeline, store
+
+    store.reset_client()
+    monkeypatch.setattr(settings, "qdrant_url", "")
+    monkeypatch.setattr(settings, "embedder", "hash")
+    monkeypatch.setattr(settings, "min_score", 0.0)
+    store.add_chunks(1, 1, "faq.txt", ["Les frais de port sont offerts dès 50 euros."])
+    _patch(monkeypatch, {"choices": [{"message": {"content": llm.NO_ANSWER}}], "usage": {}})
+    res = pipeline.ask(1, "frais de port")
+    assert res.answered is False
+    assert res.answer == pipeline.NOT_FOUND
+
+
 def test_cost_is_estimated_when_provider_gives_none(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "openai_base_url", "https://api.openai.com/v1")
     seen = _patch(

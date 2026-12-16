@@ -38,10 +38,12 @@ def extractive_answer(question: str, passages: list[str]) -> Generation:
     return Generation(" ".join(f"{s} [{n}]" for _, n, s in best))
 
 
+NO_ANSWER = "AUCUNE_REPONSE"
+
 SYSTEM = (
     "Tu es l'assistant du support client. Réponds en français, uniquement à partir des "
     "extraits numérotés fournis. Cite chaque affirmation avec [n]. Si les extraits ne "
-    "contiennent pas la réponse, dis-le sans inventer."
+    f"contiennent pas la réponse, réponds exactement {NO_ANSWER} et rien d'autre."
 )
 
 

@@ -5,7 +5,10 @@ class Settings(BaseSettings):
     database_url: str = "sqlite://"
     redis_url: str = "redis://redis:6379/0"
     qdrant_url: str = ""  # vide = Qdrant en mémoire (tests)
+    environment: str = "dev"  # "prod" active les contrôles de sécurité au démarrage
     jwt_secret: str = "dev-only-change-me-dev-only-change-me"
+    login_max_failures: int = 5  # échecs tolérés par e-mail et par adresse IP
+    login_block_seconds: int = 300
     jwt_minutes: int = 60
     upload_dir: str = "/tmp/aiflow-uploads"
     max_upload_mb: int = 20
