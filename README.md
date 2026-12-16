@@ -80,12 +80,35 @@ bon document (le LLM dit alors, à raison, ne pas savoir, mais la réponse est c
 et 2 réponses correctes refusées par le juge car elles reformulent l'information attendue. Le juge
 est un LLM (le même modèle) : ses verdicts sont une estimation.
 
+**Charge** — `python scripts/loadtest.py` : 100 requêtes par endpoint, 10 en parallèle, API en mode
+développement (1 worker, rechargement actif) sur un PC portable avec Docker limité à 4 Go. Ce sont des
+valeurs plancher, pas celles d'un serveur de production.
+
+| Endpoint | Débit | P50 | P95 | Erreurs |
+|---|---|---|---|---|
+| `GET /health` | 375 req/s | 23 ms | 43 ms | 0 |
+| `GET /tickets` (PostgreSQL) | 144 req/s | 63 ms | 105 ms | 0 |
+| `POST /rag/ask` (embeddings + Qdrant + LLM) | 11 req/s | 632 ms | 1,6 s | 0 |
+
+Lors d'un premier test, le crédit OpenRouter était épuisé (HTTP 402) : 87 requêtes sur 100 échouaient en
+erreur 500. L'API bascule désormais sur la réponse sans LLM quand le LLM est en panne
+(compteur `aiflow_llm_errors_total`), avec un test qui garantit ce comportement.
+
+## Sécurité
+
+- Historique git vérifié : aucun secret, `.env` jamais commité. La CI lance Gitleaks (secrets) et Trivy (vulnérabilités) à chaque push.
+- Dépendances : `pip-audit` (CI), `npm audit` (CI, 0 vulnérabilité) et versions figées (`package-lock.json`).
+- Authentification JWT, mots de passe hachés avec bcrypt, blocage temporaire après 5 échecs de connexion (anti force brute).
+- Isolation entre utilisateurs testée sur les documents, les tickets, les vecteurs et les statistiques.
+- `ENVIRONMENT=prod` : l'API refuse de démarrer avec un `JWT_SECRET` faible ou un mot de passe PostgreSQL par défaut.
+- Limites : pas de HTTPS ni de limitation de débit globale dans l'application (à placer devant, par exemple avec Caddy ou Nginx) ; la limite de connexions est en mémoire (1 instance).
+
 ## Limites connues (à lire avant de citer les chiffres)
 
 - **Petits jeux d'évaluation** (40 messages, 30 questions) : les chiffres donnent un ordre de grandeur, pas une garantie.
 - Le seuil `min_score` (0,20) a été réglé sur les mêmes questions que celles de l'évaluation : l'abstention et le taux de réponse sont donc **légèrement optimistes**.
 - Les données d'entraînement du classifieur sont synthétiques. Avec de vrais tickets, il faudra réentraîner et réévaluer.
-- Non mesuré à ce jour : latence de l'API sous charge (test de charge), disponibilité (pas de serveur en ligne). La fidélité et le coût LLM ne l'ont été que sur 24 questions.
+- Non mesuré à ce jour : disponibilité (pas de serveur en ligne). La fidélité et le coût LLM ne l'ont été que sur 24 questions ; la charge sur 100 requêtes par endpoint.
 - L'indexation est synchrone (adaptée aux fichiers jusqu'à quelques Mo) ; une file Celery/Redis serait l'étape suivante.
 - Pas encore branchés : Langfuse, MLflow, DVC, Terraform. Le déploiement (`.github/workflows/deploy.yml`) est écrit mais n'a jamais été exécuté faute de serveur et de secrets.
 - La CI GitHub est verte (qualité, tests, évaluation IA, sécurité, images Docker publiées sur GHCR). L'évaluation en CI utilise le baseline lexical, pas le modèle Sentence Transformers ni le LLM.

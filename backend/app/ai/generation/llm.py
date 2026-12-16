@@ -1,3 +1,4 @@
+import logging
 import re
 from dataclasses import dataclass
 
@@ -5,6 +6,9 @@ import httpx
 
 from app.ai.embeddings.base import tokenize
 from app.core.config import settings
+from app.core.metrics import LLM_ERRORS
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -76,5 +80,10 @@ def openai_answer(question: str, passages: list[str], history: str = "") -> Gene
 
 def generate(question: str, passages: list[str], history: str = "") -> Generation:
     if settings.llm_provider == "openai" and settings.openai_api_key:
-        return openai_answer(question, passages, history)
+        try:
+            return openai_answer(question, passages, history)
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            # Panne, quota ou crédit épuisé : on dégrade vers la réponse sans LLM.
+            LLM_ERRORS.labels(type(exc).__name__).inc()
+            logger.warning("LLM indisponible, repli sur la réponse extractive : %s", exc)
     return extractive_answer(question, passages)

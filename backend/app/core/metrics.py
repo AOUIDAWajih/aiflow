@@ -16,7 +16,10 @@ RAG_LATENCY = Histogram(
     buckets=(0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30),
 )
 LLM_COST = Counter("aiflow_llm_cost_usd_total", "Coût cumulé des appels LLM (USD)")
-TICKETS_ESCALATED = Counter("aiflow_tickets_escalated_total", "Tickets transmis à un humain")
+LLM_ERRORS = Counter(
+    "aiflow_llm_errors_total", "Appels LLM en échec (repli sur la réponse extractive)", ["type"]
+)
+TICKETS_ESCALATED =Counter("aiflow_tickets_escalated_total", "Tickets transmis à un humain")
 
 
 def setup_metrics(app: FastAPI) -> None:

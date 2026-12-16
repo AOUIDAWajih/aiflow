@@ -46,6 +46,22 @@ def test_openrouter_uses_real_cost_and_requests_usage(monkeypatch: pytest.Monkey
     assert seen["json"]["usage"] == {"include": True}
 
 
+def test_llm_outage_degrades_to_extractive_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Crédit épuisé (402) ou panne : pas d'erreur 500, réponse sans LLM."""
+
+    def boom(url: str, **kwargs: Any) -> None:
+        request = httpx.Request("POST", url)
+        raise httpx.HTTPStatusError(
+            "402 Payment Required", request=request, response=httpx.Response(402, request=request)
+        )
+
+    monkeypatch.setattr(httpx, "post", boom)
+    monkeypatch.setattr(settings, "llm_provider", "openai")
+    monkeypatch.setattr(settings, "openai_api_key", "sk-test")
+    out = llm.generate("frais de port ?", ["Les frais de port sont offerts dès 50 euros."])
+    assert "50 euros" in out.text and out.cost_usd == 0.0
+
+
 def test_llm_saying_it_does_not_know_counts_as_abstention(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
