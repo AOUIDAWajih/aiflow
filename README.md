@@ -1,28 +1,85 @@
 # AIFlow – Production AI Platform
 
-Plateforme IA de traitement des demandes clients : RAG avec citations, classification
-de tickets (catégorie, sentiment, priorité), génération de réponses avec validation humaine,
-évaluation automatique et observabilité.
+Plateforme IA de traitement des demandes clients : un utilisateur importe ses documents
+(PDF, DOCX, CSV, TXT), l'IA répond aux questions **avec citations des sources**, classe les
+tickets (catégorie, sentiment, priorité), prépare des réponses **validées par un humain**
+et transmet à une personne les cas qu'elle ne maîtrise pas.
+
+```
+Navigateur ─► Next.js ─► FastAPI ─┬─► PostgreSQL   (utilisateurs, tickets, journal des requêtes)
+                                  ├─► Qdrant       (vecteurs des passages, filtrés par propriétaire)
+                                  ├─► Embeddings   (Sentence Transformers, local)
+                                  ├─► Classifieur  (scikit-learn sur embeddings)
+                                  ├─► LLM          (optionnel : API compatible OpenAI)
+                                  └─► /metrics ─► Prometheus ─► Grafana
+```
 
 ## Démarrer
 
-    cp .env.example .env
-    make up        # API sur http://localhost:8000/docs
-    make test
+    cp .env.example .env          # puis changer les secrets
+    docker compose up -d --build  # app :3000 · API + Swagger :8000/docs
+    docker compose --profile monitoring up -d   # Prometheus :9090 · Grafana :3001
+    make test                     # tests, ruff, mypy : make lint
 
-## Stack
+Premier lancement : le build télécharge torch (CPU) et le modèle d'embeddings, compter quelques minutes.
+Sans besoin de modèle local : `ML=0` et `EMBEDDER=hash` dans `.env`.
 
-FastAPI · PostgreSQL · Qdrant · Redis · Next.js · Docker · GitHub Actions
+## Fonctionnement
 
-## Plan (6 semaines)
+| Brique | Détail |
+|---|---|
+| Ingestion | PDF (pypdf), DOCX (python-docx), CSV (une ligne = un enregistrement), TXT ; découpage en passages de 160 mots avec recouvrement |
+| Recherche | Embeddings multilingues `paraphrase-multilingual-MiniLM-L12-v2` → Qdrant (cosinus) → re-classement léger (70 % vecteur, 30 % recouvrement de mots) |
+| Réponse | Mode `extractive` (sans LLM : phrases sourcées) ou `openai` (API compatible OpenAI, citations `[n]` imposées, coût mesuré) |
+| Abstention | Sous le seuil de pertinence (`min_score`), l'IA répond qu'elle ne sait pas |
+| Tickets | Classification à la création ; brouillon par RAG ; **jamais envoyé sans validation humaine** |
+| Escalade | Vers un humain si : pas de réponse sourcée, confiance < 35 %, ticket urgent et négatif, ou réclamation |
+| Sécurité | JWT, mots de passe bcrypt, chaque requête filtrée par propriétaire (documents, vecteurs, tickets, stats) |
+| Observabilité | `/metrics` : latence HTTP par route, questions RAG, escalades, coût LLM ; journal des requêtes en base |
 
-- [ ] 1 Backend : Docker, FastAPI (fait) ; auth, CRUD documents/tickets (à faire)
-- [ ] 2 IA : ingestion, embeddings + Qdrant, RAG, classification
-- [ ] 3 Frontend : dashboard, chat, tickets, stats
-- [ ] 4 MLOps : évaluation RAG, MLflow, Langfuse
-- [ ] 5 CI/CD : build Docker, staging/prod, secrets
-- [ ] 6 Finalisation : charge, documentation, démo vidéo
+## Résultats mesurés
 
-## Métriques
+Tous les chiffres viennent des scripts du dépôt et sont reproductibles. Fichiers JSON dans
+`backend/artifacts/`.
 
-Toutes les métriques (Recall@5, MRR, F1, P95, coût par requête) seront mesurées, jamais inventées.
+**Classification des tickets** — entraînement sur 1 600 tickets *synthétiques* (gabarits),
+évaluation sur 40 messages *écrits à la main*, distincts du jeu d'entraînement
+(`python -m app.ai.classification.model`).
+
+| Tête | TF-IDF (référence) | Embeddings Sentence Transformers |
+|---|---|---|
+| Catégorie (F1 macro) | 0,485 | **0,685** |
+| Sentiment (F1 macro) | 0,498 | **0,747** |
+| Priorité (F1 macro) | 0,474 | **0,861** |
+
+**RAG** — 5 documents fictifs de boutique en ligne, 24 questions reformulées + 6 hors sujet
+(`python -m app.ai.evaluation.rag_eval`).
+
+| Mesure | Baseline lexical | Sentence Transformers |
+|---|---|---|
+| Recall@1 / @3 / @5 | 0,375 / 0,500 / 0,667 | **0,625 / 0,917 / 0,958** |
+| MRR | 0,459 | **0,760** |
+| Réponses aux questions pertinentes | 62,5 % | 91,7 % |
+| Abstention sur questions hors sujet | 100 % | 83,3 % |
+| Latence de recherche P95 | ≈ 4 ms | ≈ 45–60 ms (CPU) |
+
+## Limites connues (à lire avant de citer les chiffres)
+
+- **Petits jeux d'évaluation** (40 messages, 30 questions) : les chiffres donnent un ordre de grandeur, pas une garantie.
+- Le seuil `min_score` (0,20) a été réglé sur les mêmes questions que celles de l'évaluation : l'abstention et le taux de réponse sont donc **légèrement optimistes**.
+- Les données d'entraînement du classifieur sont synthétiques. Avec de vrais tickets, il faudra réentraîner et réévaluer.
+- Non mesuré à ce jour : fidélité des réponses générées par un LLM, coût par requête avec LLM (0 $ en mode `extractive`), latence de l'API sous charge, disponibilité.
+- L'indexation est synchrone (adaptée aux fichiers jusqu'à quelques Mo) ; une file Celery/Redis serait l'étape suivante.
+- Pas encore branchés : Langfuse, MLflow, DVC, Terraform. Le déploiement (`.github/workflows/deploy.yml`) est écrit mais n'a jamais été exécuté faute de serveur et de secrets.
+- La CI GitHub n'a pas encore tourné (dépôt non publié) ; les mêmes commandes passent en local.
+
+## Structure
+
+    backend/app/api        routes FastAPI (auth, documents, tickets, rag, stats, health)
+    backend/app/ai         embeddings, rag, generation, classification, evaluation
+    backend/app/ingestion  lecture des fichiers et découpage
+    backend/app/services   indexation, triage des tickets
+    backend/tests          tests (API, isolation entre utilisateurs, RAG, modèle, métriques)
+    frontend/              Next.js : tableau de bord, assistant, tickets, documents
+    infrastructure/        Prometheus, Grafana (Terraform à venir)
+    .github/workflows      CI (qualité, tests, évaluation IA, sécurité, images) et déploiement
