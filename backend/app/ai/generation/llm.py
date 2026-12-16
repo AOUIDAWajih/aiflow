@@ -48,21 +48,27 @@ SYSTEM = (
 def openai_answer(question: str, passages: list[str], history: str = "") -> Generation:
     context = "\n\n".join(f"[{n}] {p}" for n, p in enumerate(passages, start=1))
     user = f"Extraits :\n{context}\n\n{history}Question : {question}"
+    body: dict[str, object] = {
+        "model": settings.llm_model,
+        "temperature": 0.1,
+        "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
+    }
+    if "openrouter" in settings.openai_base_url:
+        body["usage"] = {"include": True}  # OpenRouter renvoie alors le coût réel de l'appel
     r = httpx.post(
         f"{settings.openai_base_url}/chat/completions",
         headers={"Authorization": f"Bearer {settings.openai_api_key}"},
-        json={
-            "model": settings.llm_model,
-            "temperature": 0.1,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
-        },
+        json=body,
         timeout=60,
     )
     r.raise_for_status()
     data = r.json()
     usage = data.get("usage", {})
     pt, ct = int(usage.get("prompt_tokens", 0)), int(usage.get("completion_tokens", 0))
-    cost = (pt * settings.price_in_per_mtok + ct * settings.price_out_per_mtok) / 1_000_000
+    if usage.get("cost") is not None:  # coût réel fourni par le fournisseur
+        cost = float(usage["cost"])
+    else:  # sinon estimation d'après les tarifs configurés
+        cost = (pt * settings.price_in_per_mtok + ct * settings.price_out_per_mtok) / 1_000_000
     return Generation(data["choices"][0]["message"]["content"].strip(), pt, ct, cost)
 
 
