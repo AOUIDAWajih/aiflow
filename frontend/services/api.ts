@@ -80,6 +80,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (init.body && typeof init.body === "string") headers.set("Content-Type", "application/json");
   const res = await fetch(`${BASE}${path}`, { ...init, headers });
   if (res.status === 204) return undefined as T;
+  if (res.status === 401 && t) {
+    // Jeton expiré ou invalidé (ex. secret changé) : retour à la connexion
+    token.clear();
+    if (typeof window !== "undefined") window.location.href = "/login";
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.detail ?? "Erreur inattendue");
   return data as T;
